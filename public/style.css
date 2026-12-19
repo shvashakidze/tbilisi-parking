@@ -16,6 +16,7 @@ header p{margin:3px 0 0;font-size:14px}
 main{position:relative}
 #map{position:absolute;inset:0;background:var(--card)}
 #map.picking{cursor:crosshair}
+.dark-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 .fab{position:absolute;right:12px;bottom:16px;z-index:500;width:52px;height:52px;border-radius:50%;border:0;background:var(--bg);color:var(--blue);box-shadow:0 2px 12px #0004;display:grid;place-items:center}
 #hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:999px;display:flex;gap:10px;align-items:center;font-size:14px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 4px 16px #0004}
 #hint[hidden]{display:none}

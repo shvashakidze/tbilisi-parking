@@ -23,17 +23,13 @@ const map = L.map('map', { zoomControl: false }).setView(TBILISI, 15);
 L.control.zoom({ position: 'topright' }).addTo(map);
 const mq = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : mq.matches; };
-let tiles = null, tilesDark = null;
-function setTiles() {
-  const d = isDark();
-  if (tiles && d === tilesDark) return;
-  tilesDark = d;
-  if (tiles) tiles.remove();
-  tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (d ? 'dark_all' : 'rastertiles/voyager') + '/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 20,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map);
-}
+// OpenStreetMap-ის ოფიციალური რუკა (გასაღები არ სჭირდება).
+// ღამის რეჟიმში იმავე რუკას ფერებს ვუბრუნებთ CSS-ით (.dark-map).
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+}).addTo(map);
+function setTiles() { map.getContainer().classList.toggle('dark-map', isDark()); }
 setTiles();
 mq.addEventListener('change', setTiles);
 const themeObserver = new MutationObserver(setTiles);
