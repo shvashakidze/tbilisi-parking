@@ -97,7 +97,50 @@
     return s;
   }
 
-  const api = { HUBS, TTL, BOX, id, dist, inBox, areaOf, makeSeed, simulate, prune, upsert };
+  // OpenStreetMap: თბილისის ავტოსადგომები, დამტენები და შშმ პირთა ადგილები
+  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+
+  function overpassQuery() {
+    const b = `${BOX.minLat},${BOX.minLng},${BOX.maxLat},${BOX.maxLng}`;
+    return `[out:json][timeout:90];
+(
+  nwr["amenity"="parking"](${b});
+  nwr["amenity"="charging_station"](${b});
+  nwr["amenity"="parking_space"]["parking_space"="disabled"](${b});
+  nwr["amenity"="parking_space"]["wheelchair"="designated"](${b});
+);
+out center tags;`;
+  }
+
+  function parseOverpass(json) {
+    const out = { updated: Date.now(), parking: [], ev: [], dis: [] };
+    for (const e of (json && json.elements) || []) {
+      const lat = e.lat ?? (e.center && e.center.lat);
+      const lng = e.lon ?? (e.center && e.center.lon);
+      const g = e.tags || {};
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      const p = { lat: +lat.toFixed(5), lng: +lng.toFixed(5) };
+      const n = g['name:ka'] || g.name || undefined;
+      const ne = g['name:en'] || undefined;
+      const nr = g['name:ru'] || undefined;
+      if (g.amenity === 'parking') {
+        if (g.access === 'private' || g.access === 'no') continue;
+        out.parking.push({
+          ...p, n, ne, nr,
+          fee: g.fee === 'yes' ? 1 : g.fee === 'no' ? 0 : undefined,
+          cap: parseInt(g.capacity, 10) || undefined,
+          type: g.parking || undefined,
+        });
+      } else if (g.amenity === 'charging_station') {
+        out.ev.push({ ...p, n, ne, nr, op: g.operator || g.brand || undefined });
+      } else if (g.amenity === 'parking_space') {
+        out.dis.push(p);
+      }
+    }
+    return out;
+  }
+
+  const api = { HUBS, TTL, BOX, OVERPASS, id, dist, inBox, areaOf, makeSeed, simulate, prune, upsert, overpassQuery, parseOverpass };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ParkingCore = api;
 })(this);

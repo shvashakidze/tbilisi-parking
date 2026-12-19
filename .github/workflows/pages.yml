@@ -1,9 +1,11 @@
 name: Publish to GitHub Pages
-# ყოველ main-ზე ატვირთვისას public/ საქაღალდე gh-pages ბრენჩზე ქვეყნდება.
+# public/ საქაღალდე gh-pages ბრენჩზე ქვეყნდება, OpenStreetMap-ის ახალ მონაცემებთან ერთად.
 on:
   push:
     branches: [main]
-    paths: ['public/**']
+    paths: ['public/**', 'scripts/**', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '17 3 * * 1' # ყოველ ორშაბათს: ავტოსადგომების განახლება
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,6 +17,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch parking data from OpenStreetMap
+        run: |
+          if ! node scripts/fetch-osm.js public/osm-parking.json; then
+            echo "OpenStreetMap fetch failed, keeping the previous data"
+            git fetch --depth 1 origin gh-pages && git show origin/gh-pages:osm-parking.json > public/osm-parking.json || rm -f public/osm-parking.json
+          fi
       - name: Push public/ to gh-pages
         run: |
           cd public
