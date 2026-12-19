@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>თბილისის პარკინგი</title>
+<meta name="theme-color" content="#1450d2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="sign" aria-hidden="true">P</span>
+    <div>
+      <h1>თავისუფალი პარკინგი</h1>
+      <p><b id="count">0</b> თავისუფალი ადგილი <span id="rlabel">500 მ</span> რადიუსში</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="map" aria-label="თბილისის რუკა"></div>
+  <button id="locate" class="fab" type="button" aria-label="ჩემი მდებარეობა" title="ჩემი მდებარეობა">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+  </button>
+  <div id="hint" hidden>
+    <span>დააჭირე რუკაზე თავისუფალ ადგილს</span>
+    <button id="cancelPick" type="button">გაუქმება</button>
+  </div>
+</main>
+
+<section id="sheet">
+  <div class="chips" role="group" aria-label="ძებნის რადიუსი">
+    <button class="chip" type="button" data-r="300">300 მ</button>
+    <button class="chip" type="button" data-r="500">500 მ</button>
+    <button class="chip" type="button" data-r="1000">1 კმ</button>
+    <button class="chip" type="button" data-r="2000">2 კმ</button>
+  </div>
+  <div class="actions">
+    <button id="leave" class="primary" type="button">ვტოვებ ადგილს</button>
+    <button id="pick" class="ghost" type="button">მონიშნე რუკაზე</button>
+  </div>
+  <p id="note" hidden></p>
+  <h2>უახლოესი თავისუფალი ადგილები</h2>
+  <ul id="list"></ul>
+  <footer>
+    <label><input type="checkbox" id="demo" checked> სადემონსტრაციო ადგილების ჩვენება</label>
+    <span id="mode"></span>
+  </footer>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
