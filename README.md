@@ -32,8 +32,8 @@ node server.js
 
 ბრაუზერი GPS-ს მხოლოდ **HTTPS**-ით (ან localhost-ზე) იძლევა. ორივე ვარიანტი ქვემოთ HTTPS-ითაა.
 
-**1. GitHub Pages (უფასო, ავტომატური).** ყოველ `main`-ზე ატვირთვისას `.github/workflows/pages.yml`
-`public/` საქაღალდეს აქვეყნებს. Pages-ზე სერვერი არ არის, ამიტომ აპლიკაცია ლოკალურ რეჟიმში მუშაობს:
+**1. GitHub Pages (უფასო, ავტომატური)** — https://shvashakidze.github.io/tbilisi-parking/
+ყოველ `main`-ზე ატვირთვისას `.github/workflows/pages.yml` `public/` საქაღალდეს `gh-pages` ბრენჩზე აქვეყნებს. Pages-ზე სერვერი არ არის, ამიტომ აპლიკაცია ლოკალურ რეჟიმში მუშაობს:
 რუკა, GPS და სია მუშაობს, მაგრამ მონიშვნები მხოლოდ იმავე ტელეფონზე ინახება.
 
 **2. Render (უფასო, საერთო მონაცემებით).** render.com-ზე: New → Blueprint → აირჩიე ეს რეპოზიტორია.
