@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>თბილისის პარკინგი</title>
+<meta name="description" content="თავისუფალი საპარკინგე ადგილები შენ ირგვლივ, თბილისის რუკაზე.">
+<meta name="theme-color" content="#1450d2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="sign" aria-hidden="true">P</span>
+    <div class="ht">
+      <h1 data-i18n="title">თავისუფალი პარკინგი</h1>
+      <p id="sum"></p>
+    </div>
+    <select id="lang" aria-label="Language / ენა / Язык">
+      <option value="ka">ქარ</option>
+      <option value="en">EN</option>
+      <option value="ru">RU</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div id="map" data-i18n-aria="map_label"></div>
+  <form id="search" role="search" autocomplete="off">
+    <input id="q" type="search" enterkeyhint="search" data-i18n-ph="search_ph">
+    <button id="qgo" type="submit" data-i18n-aria="search_go">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    </button>
+  </form>
+  <ul id="results" hidden></ul>
+  <div id="destbar" hidden>
+    <span id="destname"></span>
+    <button id="destclear" type="button" data-i18n="back_me"></button>
+  </div>
+  <button id="locate" class="fab" type="button" data-i18n-aria="my_loc">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+  </button>
+  <div id="hint" hidden>
+    <span id="hinttext"></span>
+    <button id="cancelPick" type="button" data-i18n="cancel"></button>
+  </div>
+</main>
+
+<section id="sheet">
+  <div class="actions">
+    <button id="leave" class="primary" type="button" data-i18n="leave"></button>
+    <button id="pick" class="ghost" type="button" data-i18n="pick"></button>
+  </div>
+  <button id="carbtn" class="carbtn" type="button">
+    <span class="caric" aria-hidden="true"></span><span data-i18n="car_save"></span>
+  </button>
+
+  <div id="car" hidden>
+    <div class="carhead">
+      <span class="caric" aria-hidden="true"></span>
+      <div><b data-i18n="car_title"></b><div class="meta" id="carmeta"></div></div>
+    </div>
+    <div class="btns">
+      <button type="button" data-act="car" data-i18n="on_map"></button>
+      <a id="carwalk" class="go" target="_blank" rel="noopener" data-i18n="car_walk"></a>
+      <button id="cardel" type="button" data-i18n="car_del"></button>
+    </div>
+    <div id="timeroff" class="timer">
+      <span data-i18n="timer"></span>
+      <div class="chips" id="tchips">
+        <button class="chip" type="button" data-min="30"></button>
+        <button class="chip" type="button" data-min="60"></button>
+        <button class="chip" type="button" data-min="120"></button>
+        <button class="chip" type="button" data-min="180"></button>
+      </div>
+    </div>
+    <div id="timeron" class="timer" hidden>
+      <b id="tleft"></b>
+      <div class="btns">
+        <a id="tcal" target="_blank" rel="noopener" data-i18n="calendar"></a>
+        <button id="tstop" type="button" data-i18n="timer_stop"></button>
+      </div>
+      <p class="meta" data-i18n="timer_note"></p>
+    </div>
+  </div>
+
+  <p id="note" hidden></p>
+
+  <div class="chips" id="radius" role="group" data-i18n-aria="radius">
+    <button class="chip" type="button" data-r="300"></button>
+    <button class="chip" type="button" data-r="500"></button>
+    <button class="chip" type="button" data-r="1000"></button>
+    <button class="chip" type="button" data-r="2000"></button>
+  </div>
+
+  <h2 data-i18n="list_title"></h2>
+  <ul id="list" class="list"></ul>
+
+  <h2 data-i18n="lots_title"></h2>
+  <ul id="lots" class="list"></ul>
+
+  <h2 data-i18n="show_title"></h2>
+  <div class="chips" id="filters">
+    <button class="chip" type="button" data-f="free" data-i18n="f_free"></button>
+    <button class="chip" type="button" data-f="taken" data-i18n="f_taken"></button>
+    <button class="chip" type="button" data-f="lots" data-i18n="f_lots"></button>
+    <button class="chip" type="button" data-f="freeOnly" data-i18n="f_freeOnly"></button>
+    <button class="chip" type="button" data-f="ev" data-i18n="f_ev"></button>
+    <button class="chip" type="button" data-f="dis" data-i18n="f_dis"></button>
+    <button class="chip" type="button" data-f="demo" data-i18n="f_demo"></button>
+  </div>
+
+  <footer>
+    <span id="mode"></span>
+    <button id="install" type="button" hidden data-i18n="install"></button>
+  </footer>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script crossorigin="anonymous" src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="shared.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
